@@ -40,12 +40,12 @@
     </div>
     <div id="eventDetails">
         <h2>Event Details</h2>
-        <div id="date">
+        <div id="venue">
             <h3>Where</h3>
             <h4>12 DEC 2026</h4>
             <p>From 14:00 to 21:00</p>
         </div>
-        <div id="venue">
+        <div id="date">
             <h3>When</h3>
             <h4>Benny's House</h4>
             <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
@@ -82,7 +82,7 @@
             <div id="paletteGold" class="palette">
                 <div class="color"></div>
                 <div class="colorName">
-                    <p>##C9A44C</p>
+                    <p>#C9A44C</p>
                     <p>GOLD</p>
                 </div>
             </div>
@@ -94,11 +94,77 @@
     <div id="gifts">
         <h3>Registry & Gifts</h3>
         <div id="registry">
-            <h4></h4>
+            <h4>Simply having you there is gift enough</h4>
+            <p>If you'd still like to contribute to our registry or honeymoon funds, please use the link below</p>
+            <button id="registryButton">Click me bro</button>
         </div>
-         <div id="money">
+        <div id="money">
+            <h4>Money Gift</h4>
+            <ul>
+                <li>Bank
+                    Benny Bank
+                </li>
+                <li>Account Name
+                    MR Mugisho
+                </li>
+                <li>Account No.
+                    123456789
+                </li>
+                <li>Branch Code
+                    123456
+                </li>
+                <li>Reference
+                    Your Fullname - C&G i.e Benzo LeBenz - C&G</li>
+            </ul>
+            <button id="moneyButton">Make a contribution</button>
         </div>
     </div>
+    <div id="FAQ">
+        <ul>
+            <li>
+                <h5>Can I bring an extra person</h5>
+                <p>No, dude you can't</p>
+            </li>
+            <li>
+                <h5>Can I bring my child?</h5>
+                <p>Leave that thing at home</p>
+            </li>
+            <li>
+                <h5>Can I wear green?</h5>
+                <p>nope don't wear green</p>
+            </li>
+        </ul>
+    </div>
+    <div id="RSVP">
+        <h2>RSVP</h2>
+        <h3>Plannig on joining us?</h3>
+        <p>Click the button to save your spot</p>
+        <button id="rsvpButton">Click here to RSVP</button>
+    </div>
+
+    <form id="rsvpForm">
+        <div id="01" class="hidden">
+            <h4 class="formHeader">Will you be there?</h4>
+            <h5>Attending</h5>
+            <label class="switch">
+                <input type="checkbox">
+                <span class="slider round"></span>
+            </label>
+            <button class="next">Next</button>
+        </div>
+
+        <div id="02" class="hidden">
+            <h4 class="formHeader">How Many people?</h4>
+            <label for="quantity">Select Number:</label>
+            <select id="quantity" name="quantity">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+            </select>
+            <button id="Confirm" class="next">Confirm</button>
+        </div>
+    </form>
+
 </body>
 
 </html>
