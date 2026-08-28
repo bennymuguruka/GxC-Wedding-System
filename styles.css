@@ -1,0 +1,202 @@
+:root{
+  --smoke: #393C39;
+  --gold: #705c0d; 
+}
+
+*{
+  box-sizing: border-box;
+}
+
+html{
+  scroll-behavior: smooth; /*Smooth scroll to rsvp section*/
+}
+
+body{
+  margin: 0;
+  background: ivory;
+  color: #171717;
+}
+
+header{
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.92);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+header.scrolled{
+ background: rgba(255, 255, 255, 0.8);
+ box-shadow: 0 3px 12px rgba(50, 45, 25, 0.08);
+ backdrop-filter: blur(8px);
+ -webkit-backdrop-filter: blur(8px);
+}
+
+header h2{
+  margin: 0;
+  font: 400 1.25rem "Alex Brush", cursive;
+  color: var(--smoke);
+}
+
+#hero{
+  padding: 1.75rem;
+  background: linear-gradient(#fff, ivory);
+}
+
+#hero-visual{
+  position: relative;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+#hero img{
+  display: block;
+  width: min(80%, 800px);
+  height: auto;
+  margin-left: auto;
+}
+
+#hero h1{
+  position: absolute;
+  top: 1%;
+  left: 0;
+  z-index: 2;
+  margin: 0;
+  color: var(--smoke) ;
+  font: 500 clamp(3.5rem, 15vw, 20rem)/0.78 "Playfair Display", sans-serif;
+}
+
+#hero > div:last-child{
+  max-width: 1200px;
+  margin: 0;
+}
+
+
+
+#hero-announcement h3{
+  color: var(--smoke);
+  font: 600 clamp(2.5rem, 7vw, 5rem) /0.85 "Cormorant Garamond", serif;
+}
+
+#hero a{
+  display: block;
+  width: min(30%, 17rem);
+  margin: 1.25rem auto 0;
+  padding: 0.7rem 1rem;
+  background: var(--smoke);
+  color: #fff;
+  font: 400 0.65rem "Arial", sans-serif;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  text-align: center;
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+}
+
+#hero-announcement {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+#hero-announcement h3 {
+  margin: 0.5rem;
+}
+
+#hero-announcement .hero-rsvp {
+  width: 30%;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+#hero a:active{
+   background: var(--gold);
+  color: #222;
+}
+
+#eventDetails{
+  width: 100%;
+  display: grid;
+  padding: 5%;
+  grid-template-rows: repeat(2, minmax(20%, auto));
+}
+
+#eventDetails h3{
+
+  color: #393c39cf;
+  font: 500 clamp(1.8rem, 6vw, 5rem) "Alex Brush", sans-serif;
+  margin-top: 4%;
+  margin-bottom: 2%;
+
+}
+
+#Venue{
+  border-bottom: solid 1px var(--gold);
+  border-top: solid 1px var(--gold);
+}
+
+#Date{
+  border-bottom: solid 1px var(--gold);
+}
+
+#eventDetails h4{
+  margin: 0;
+  padding: 0;
+  font: 500 clamp(2.5rem, 4.5vw, 3rem) "EB Garamond", sans-serif;
+}
+
+#Venue p{
+  margin-top: 0;
+  font-family: "EB Garamond", sans-serif;
+}
+
+#Date h4{
+  margin-bottom: 4%;
+}
+
+#counter{
+  padding: 4rem 1.5rem;
+  background: #fff;
+  color: #705c0d;
+  text-align: center;
+}
+
+#counter h2{
+  margin: 0 0 2rem;
+  font: 500 clamp(2.5rem, 5.5vw, 4rem) "Alex Brush", serif;
+  word-spacing: 12px;
+}
+
+
+.countdown-items{
+  display: flex;
+  justify-content: center;
+  gap: clamp(1rem, 5vw, 4rem);
+}
+
+.countdown-item{
+  display: flex;
+  flex-direction: column;
+  min-width: 4rem;
+}
+
+.countdown-item span{
+  font: 500 clamp(2.5rem, 7vw, 6rem) "Cormorant Garamond", serif;
+  line-height: 1;
+}
+
+.countdown-item small{
+  margin-top: 0.5rem;
+  font: 400 1.2rem "EB Garamond", sans-serif;
+  letter-spacing: 0.15rem;
+  text-transform: uppercase;
+}
+
+
+

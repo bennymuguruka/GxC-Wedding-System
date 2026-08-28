@@ -6,162 +6,66 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>G&C</title>
 
-    <link rel="icon" href="">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap"
         rel="stylesheet">
-
+    <link rel="stylesheet" href="styles.css">
 
 </head>
 
 <body>
     <header>
-        <h5>G&C</h5>   
+        <h2>G&amp;C</h2>
     </header>
     <section id="hero">
-        <h1>Carol & Guellor</h1>
-        <img src="images/hero_image.jpeg" alt="">
-        <h3>We're GETTING MARRIED</h3>
+        <div id="hero-visual">
+            <h1>CAROL &amp; <br> GUELLOR</h1>
+            <img src="images/hero_image.png" alt="Carol and Guellor">
+        </div>
 
-        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Error enim est natus! Eveniet ut totam repudiandae
-            quo autem eum ex similique explicabo, dolor, qui, quis quisquam reprehenderit voluptas tenetur aperiam vero
-            consequuntur veniam molestias iste?</p>
-            <ul>
-                <li>RSVP</li>
-            </ul>
+        <div id="hero-announcement">
+            <h3>WE'RE <br> GETTING <br> MARRIED</h3>
+            <a class="hero-rsvp" href="#RSVP">RSVP</a>
+        </div>
     </section>
-    <div id="counter" class="hidden">
-        <h1>3 Days Left</h1>
-    </div>
-    <div id="eventDetails">
-        <h2>Event Details</h2>
-        <div id="venue">
-            <h3>Where</h3>
-            <h4>12 DEC 2026</h4>
-            <p>From 14:00 to 21:00</p>
-        </div>
-        <div id="date">
-            <h3>When</h3>
+    <section id="eventDetails">
+        <div id="Venue">
+            <h3>Wedding Location</h3>
             <h4>Benny's House</h4>
-            <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+            <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit.</p>
         </div>
-    </div>
-    <div id="dressCode">
-        <h2>Dress Code</h2>
-        <div class="left">
-            <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Cumque, veritatis? Cum, similique animi. Dicta,
-                ullam!</p>
+        <div id="Date">
+            <h3>Our Wedding Date</h3>
+            <h4>December 12, 2026</h4>
         </div>
-        <div class="right">
-            <div id="paletteBlack" class="palette">
-                <div class="color"></div>
-                <div class="colorName">
-                    <p>#0A0A0A</p>
-                    <p>Black</p>
-                </div>
+    </section>
+
+    <section id="counter">
+        <h2>Until We Say I Do</h2>
+
+        <div class="countdown-items">
+            <div class="countdown-item">
+                <span id="days">0</span>
+                <small>Days</small>
             </div>
-            <div id="paletteIvory" class="palette">
-                <div class="color"></div>
-                <div class="colorName">
-                    <p>#F5F0E6</p>
-                    <p>IVORY</p>
-                </div>
+            <div class="countdown-item">
+                <span id="hours">0</span>
+                <small>Hours</small>
             </div>
-            <div id="paletteWhite" class="palette">
-                <div class="color"></div>
-                <div class="colorName">
-                    <p>#FFFFFF</p>
-                    <p>White</p>
-                </div>
+            <div class="countdown-item">
+                <span id="minutes">0</span>
+                <small>Minutes</small>
             </div>
-            <div id="paletteGold" class="palette">
-                <div class="color"></div>
-                <div class="colorName">
-                    <p>#C9A44C</p>
-                    <p>GOLD</p>
-                </div>
+            <div class="countdown-item">
+                <span id="seconds">0</span>
+                <small>Seconds</small>
             </div>
-
-            <button id="dressButton">Check out Inspo</button>
         </div>
+    </section>
 
-    </div>
-    <div id="gifts">
-        <h3>Registry & Gifts</h3>
-        <div id="registry">
-            <h4>Simply having you there is gift enough</h4>
-            <p>If you'd still like to contribute to our registry or honeymoon funds, please use the link below</p>
-            <button id="registryButton">Click me bro</button>
-        </div>
-        <div id="money">
-            <h4>Money Gift</h4>
-            <ul>
-                <li>Bank
-                    Benny Bank
-                </li>
-                <li>Account Name
-                    MR Mugisho
-                </li>
-                <li>Account No.
-                    123456789
-                </li>
-                <li>Branch Code
-                    123456
-                </li>
-                <li>Reference
-                    Your Fullname - C&G i.e Benzo LeBenz - C&G</li>
-            </ul>
-            <button id="moneyButton">Make a contribution</button>
-        </div>
-    </div>
-    <div id="FAQ">
-        <ul>
-            <li>
-                <h5>Can I bring an extra person</h5>
-                <p>No, dude you can't</p>
-            </li>
-            <li>
-                <h5>Can I bring my child?</h5>
-                <p>Leave that thing at home</p>
-            </li>
-            <li>
-                <h5>Can I wear green?</h5>
-                <p>nope don't wear green</p>
-            </li>
-        </ul>
-    </div>
-    <div id="RSVP">
-        <h2>RSVP</h2>
-        <h3>Plannig on joining us?</h3>
-        <p>Click the button to save your spot</p>
-        <button id="rsvpButton">Click here to RSVP</button>
-    </div>
-
-    <form id="rsvpForm">
-        <div id="01" class="hidden">
-            <h4 class="formHeader">Will you be there?</h4>
-            <h5>Attending</h5>
-            <label class="switch">
-                <input type="checkbox">
-                <span class="slider round"></span>
-            </label>
-            <button class="next">Next</button>
-        </div>
-
-        <div id="02" class="hidden">
-            <h4 class="formHeader">How Many people?</h4>
-            <label for="quantity">Select Number:</label>
-            <select id="quantity" name="quantity">
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-            </select>
-            <button id="Confirm" class="next">Confirm</button>
-        </div>
-    </form>
-
+    <script src="script.js"></script>
 </body>
 
 </html>
