@@ -3,6 +3,10 @@
   --gold: #705c0d; 
 }
 
+.hidden{
+  display: none !important;
+}
+
 *{
   box-sizing: border-box;
 }
@@ -124,6 +128,7 @@ header h2{
   width: 100%;
   display: grid;
   padding: 5%;
+  padding-bottom: 0%;
   grid-template-rows: repeat(2, minmax(20%, auto));
 }
 
@@ -163,7 +168,7 @@ header h2{
 #counter{
   padding: 4rem 1.5rem;
   background: #fff;
-  color: #705c0d;
+  color: var(--gold);
   text-align: center;
 }
 
@@ -175,15 +180,17 @@ header h2{
 
 
 .countdown-items{
-  display: flex;
-  justify-content: center;
-  gap: clamp(1rem, 5vw, 4rem);
+  width: min(100%, 48rem);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.5rem, 3vw, 4rem);
 }
 
 .countdown-item{
   display: flex;
   flex-direction: column;
-  min-width: 4rem;
+  min-width: 0;
 }
 
 .countdown-item span{
@@ -193,10 +200,46 @@ header h2{
 
 .countdown-item small{
   margin-top: 0.5rem;
-  font: 400 1.2rem "EB Garamond", sans-serif;
-  letter-spacing: 0.15rem;
+  font: 400 clamp(0.65rem, 2vw, 1.2rem) "EB Garamond", sans-serif;
+  letter-spacing: clamp(0.03rem, 0.3vw, 0.15rem);
   text-transform: uppercase;
 }
 
+#Schedule{
+  padding: 4rem 1.5rem;
+  background-color: #fff;
+  color: var(--smoke);
+  text-align: center;
+}
+
+#Schedule-items{
+    display: flex;
+  justify-content: center;
+  gap: clamp(1rem, 5vw, 4rem);
+    display: flex;
+  flex-direction: column;
+  min-width: 4rem;
+}
+
+.Schedule-item img{
+  align-self: center;
+  width: 8rem;
+  margin-top: 0.8rem;
+}
+
+.Schedule-item h4{
+  font:700 clamp(1.3rem, 2.2vw, 3rem) "EB Garamond", sans-serif;
+  text-transform: uppercase;
+  padding: 0;
+  margin: 0;
+}
+
+.Schedule-item h5{
+    font: 800 clamp(1.7rem, 3.5vw, 4rem) "Cormorant Garamond", serif;
+  letter-spacing: clamp(0.03rem, 0.3vw, 0.15rem);
+  text-transform: uppercase;
+  margin: 0;
+  padding: 0.2rem;
+}
 
 
