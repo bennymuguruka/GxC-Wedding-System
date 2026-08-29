@@ -1,0 +1,27 @@
+{
+  "name": "wedding",
+  "version": "1.0.0",
+  "description": "",
+  "main": "script.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "aws-amplify": "^6.20.0"
+  },
+  "devDependencies": {
+    "@aws-amplify/backend": "^1.24.0",
+    "@aws-amplify/backend-cli": "^1.9.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.2.2"
+  },
+  "type": "module",
+  "script": {
+    "preview": "vite preview",
+    "sandbox": "ampx sandbox"
+  }
+}
