@@ -41,3 +41,61 @@ function updateCountdown() {
 const CountdownInterval = setInterval(updateCountdown, 1000);
 
 updateCountdown();
+
+//=============RSVP steps==============//
+const rsvpButton = document.querySelector("#rsvpButton");
+const rsvpSection = document.querySelector("#RSVP");
+const rsvpModal = document.querySelector("#rsvpModal");
+const rsvpCloseButton = document.querySelector("#rsvpClose");
+const rsvpForm = document.querySelector("#rsvpForm");
+const attendanceStep = document.querySelector("#rsvp-attendance");
+const partySizeStep = document.querySelector("#rsvp-party-size");
+const attendanceNextButton = attendanceStep.querySelector(".next");
+const confirmRsvpButton = document.querySelector("#Confirm");
+
+function openRsvpModal() {
+    attendanceStep.classList.remove("hidden");
+    partySizeStep.classList.add("hidden");
+    rsvpModal.classList.remove("hidden");
+    document.body.classList.add("modal-open");
+    rsvpCloseButton.focus();
+}
+
+function closeRsvpModal() {
+    rsvpModal.classList.add("hidden");
+    document.body.classList.remove("modal-open");
+    rsvpButton.focus();
+}
+
+rsvpButton.addEventListener("click", openRsvpModal);
+rsvpCloseButton.addEventListener("click", closeRsvpModal);
+
+rsvpModal.addEventListener("click", (event) => {
+    if (event.target === rsvpModal) {
+        closeRsvpModal();
+    }
+});
+
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !rsvpModal.classList.contains("hidden")) {
+        closeRsvpModal();
+    }
+});
+
+attendanceNextButton.addEventListener("click", (event) => {
+    event.preventDefault();
+    attendanceStep.classList.add("hidden");
+    partySizeStep.classList.remove("hidden");
+});
+
+confirmRsvpButton.addEventListener("click", (event) => {
+    event.preventDefault();
+    document.body.classList.remove("modal-open");
+    rsvpSection.innerHTML = `
+        <div class="rsvp-confirmation">
+            <p class="rsvp-thanks">Thank you for replying</p>
+            <h2>We can’t wait to celebrate with you.</h2>
+            <p>Your response has been noted with love.</p>
+        </div>
+    `;
+});

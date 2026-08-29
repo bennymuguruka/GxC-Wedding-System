@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Jost:ital,wght@0,100..900;1,100..900&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 
@@ -34,7 +34,7 @@
         <div id="Venue">
             <h3>Wedding Location</h3>
             <h4>Benny's House</h4>
-            <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit.</p>
+            <p>Full address and directions will be shared with confirmed guests.</p>
         </div>
         <div id="Date">
             <h3>Our Wedding Date</h3>
@@ -42,8 +42,8 @@
         </div>
     </section>
 
-    <section id="counter" class="hidden">
-        <h2>Until We Say I Do</h2>
+    <section id="counter">
+        <h2>Counting Down to <em>Forever</em></h2>
 
         <div class="countdown-items">
             <div class="countdown-item">
@@ -65,27 +65,176 @@
         </div>
     </section>
 
-    <section id="Schedule">
-        <div id="Schedule-items">
-            <div class="Schedule-item">
-                <img src="images/icons/arrival.svg" alt="Arrival">
-                <h4>Guest Arrival</h4>
-                <h5>13H30</h5>
+    <section id="schedule">
+        <div class="schedule-intro">
+            <h2>First We Say <em>“I Do”</em></h2>
+            <p class="schedule-note">Then we eat, toast and dance the night away.</p>
+        </div>
+
+        <div class="schedule-items">
+            <article class="schedule-item">
+                <div class="schedule-icon"><img src="images/icons/arrival.svg" alt=""></div>
+                <time datetime="2026-12-12T13:30:00+02:00">13h30</time>
+                <div>
+                    <h3>Guests Arrive</h3>
+                    <p>Come in, find your seat and settle in before the ceremony begins.</p>
+                </div>
+            </article>
+
+            <article class="schedule-item">
+                <div class="schedule-icon"><img src="images/icons/service.svg" alt=""></div>
+                <time datetime="2026-12-12T14:00:00+02:00">14h00</time>
+                <div>
+                    <h3>We Say “I Do”</h3>
+                    <p>The moment we exchange our vows and make it forever.</p>
+                </div>
+            </article>
+
+            <article class="schedule-item">
+                <div class="schedule-icon"><img src="images/icons/reception.svg" alt=""></div>
+                <time datetime="2026-12-12T16:30:00+02:00">16h30</time>
+                <div>
+                    <h3>Let’s Celebrate</h3>
+                    <p>Good food, warm toasts and plenty of dancing with our favourite people.</p>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section id="dress-code">
+        <h2>Dress to <em>Impress</em></h2>
+        <p>We would love our guests to join us in rich, earthy tones. Dress elegantly, feel comfortable and choose a
+            shade that makes you feel your best.</p>
+
+        <div id="dress-code-items">
+            <div class="dress-code-item">
+                <div id="charcoal"></div>
+                <p>Charcoal</p>
             </div>
-            <div class="Schedule-item">
-                <img src="images/icons/service.svg" alt="Service">
-                <h4>Ceremony</h4>
-                <h5>14H00</h5>
+            <div class="dress-code-item">
+                <div id="forest-green"></div>
+                <p>Forest Green</p>
             </div>
-            <div class="Schedule-item">
-                <img src="images/icons/reception.svg" alt="Reception">
-                <h4>Reception</h4>
-                <h5>16H30</h5>
+            <div class="dress-code-item">
+                <div id="olive"></div>
+                <p>Olive</p>
+            </div>
+            <div class="dress-code-item">
+                <div id="mocha"></div>
+                <p>Mocha</p>
+            </div>
+            <div class="dress-code-item">
+                <div id="taupe"></div>
+                <p>Taupe</p>
+            </div>
+        </div>
+
+        <button class="inspiration-button" type="button">Explore Our Style Inspiration</button>
+    </section>
+
+    <section id="gifts">
+        <div class="gift-note">
+            <p class="gift-script">Already feeling spoiled</p>
+            <h2>No boxes required.</h2>
+            <p>Your love, support and presence on our day are more than enough. If you insist on adding a little
+                something, choose whichever option feels most like you.</p>
+        </div>
+
+        <div class="gift-choices">
+            <div class="gift-choice">
+                <h3>Something for our home?</h3>
+                <p>We made a short wish list of pieces we would love to use and keep for years to come.</p>
+                <button id="registryButton" type="button">Open the Wish List</button>
+            </div>
+
+            <div class="gift-choice">
+                <h3>Prefer to add to the adventure?</h3>
+                <p>You are welcome to contribute toward our honeymoon and the memories waiting beyond the wedding.</p>
+
+                <details class="contribution-details">
+                    <summary>View Gifting Details</summary>
+                    <dl class="bank-details">
+                        <div>
+                            <dt>Bank</dt>
+                            <dd>Benny Bank</dd>
+                        </div>
+                        <div>
+                            <dt>Account Name</dt>
+                            <dd>MR Mugisho</dd>
+                        </div>
+                        <div>
+                            <dt>Account No.</dt>
+                            <dd>123456789</dd>
+                        </div>
+                        <div>
+                            <dt>Branch Code</dt>
+                            <dd>123456</dd>
+                        </div>
+                        <div>
+                            <dt>Reference</dt>
+                            <dd>Your Full Name — C&amp;G</dd>
+                        </div>
+                    </dl>
+                </details>
+            </div>
+        </div>
+    </section>
+    <section id="FAQ">
+        <h2>A Few Things <em>to Know</em></h2>
+        <ul>
+            <li>
+                <h3>May I bring a plus one?</h3>
+                <p>We can only accommodate the guests named on your invitation. Thank you for understanding.</p>
+            </li>
+            <li>
+                <h3>May I bring my children?</h3>
+                <p>We adore your little ones, but our celebration will be an adults-only occasion.</p>
+            </li>
+            <li>
+                <h3>May I wear green?</h3>
+                <p>Absolutely. Forest and olive green are both part of our wedding palette.</p>
+            </li>
+        </ul>
+    </section>
+    <section id="RSVP">
+        <p class="rsvp-note">We saved you a seat</p>
+        <h2>Will you celebrate with us?</h2>
+        <p>We hope you can be there. Kindly let us know whether you will be joining our special day.</p>
+        <button id="rsvpButton" type="button">RSVP Now</button>
+
+        <div id="rsvpModal" class="rsvp-modal hidden" role="dialog" aria-modal="true"
+            aria-labelledby="rsvpModalTitle">
+            <div class="rsvp-modal-card">
+                <button id="rsvpClose" type="button" aria-label="Close RSVP form">&times;</button>
+
+                <form id="rsvpForm">
+                    <div id="rsvp-attendance">
+                        <p class="form-step">Step one of two</p>
+                        <h4 id="rsvpModalTitle" class="formHeader">Will you be joining us?</h4>
+                        <label class="attendance-choice">
+                            <input type="checkbox">
+                            <span>Yes, I’ll be there</span>
+                        </label>
+                        <button class="next" type="button">Continue</button>
+                    </div>
+
+                    <div id="rsvp-party-size" class="hidden">
+                        <p class="form-step">Step two of two</p>
+                        <h4 class="formHeader">How many seats should we save?</h4>
+                        <label for="quantity">Number of Guests</label>
+                        <select id="quantity" name="quantity">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                        </select>
+                        <button id="Confirm" type="button">Confirm RSVP</button>
+                    </div>
+                </form>
             </div>
         </div>
     </section>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=3"></script>
 </body>
 
 </html>
