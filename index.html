@@ -200,7 +200,8 @@
         <p class="rsvp-note">We saved you a seat</p>
         <h2>Will you celebrate with us?</h2>
         <p>We hope you can be there. Kindly let us know whether you will be joining our special day.</p>
-        <button id="rsvpButton" type="button">RSVP Now</button>
+        <p id="invitationStatus" class="invitation-status" aria-live="polite">Checking your invitation...</p>
+        <button id="rsvpButton" type="button" disabled>RSVP Now</button>
 
         <div id="rsvpModal" class="rsvp-modal hidden" role="dialog" aria-modal="true"
             aria-labelledby="rsvpModalTitle">
@@ -222,12 +223,9 @@
                         <p class="form-step">Step two of two</p>
                         <h4 class="formHeader">How many seats should we save?</h4>
                         <label for="quantity">Number of Guests</label>
-                        <select id="quantity" name="quantity">
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
+                        <select id="quantity" name="quantity" disabled>
                         </select>
-                        <button id="Confirm" type="button">Confirm RSVP</button>
+                        <button id="Confirm" type="button" disabled>Confirm RSVP</button>
                     </div>
                 </form>
             </div>

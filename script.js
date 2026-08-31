@@ -1,7 +1,9 @@
 import {Amplify} from "aws-amplify";
+import { generateClient } from "aws-amplify/data";
 import outputs from "./amplify_outputs.json";
 
 Amplify.configure(outputs);
+const client = generateClient();
 
 //==========Header==========//
 const header = document.querySelector('header');
@@ -52,11 +54,74 @@ const rsvpButton = document.querySelector("#rsvpButton");
 const rsvpSection = document.querySelector("#RSVP");
 const rsvpModal = document.querySelector("#rsvpModal");
 const rsvpCloseButton = document.querySelector("#rsvpClose");
-const rsvpForm = document.querySelector("#rsvpForm");
 const attendanceStep = document.querySelector("#rsvp-attendance");
 const partySizeStep = document.querySelector("#rsvp-party-size");
 const attendanceNextButton = attendanceStep.querySelector(".next");
 const confirmRsvpButton = document.querySelector("#Confirm");
+
+const invitationStatus = document.querySelector("#invitationStatus");
+const quantitySelect = document.querySelector("#quantity");
+
+let currentInvitation = null;
+
+async function loadInvitation() {
+    const code = new URLSearchParams(window.location.search).get("code");
+
+    if (!code){
+        invitationStatus.textContent = "Please use the personal invitation link sent to you.";
+        return;
+    }
+
+    try{
+        const {data, errors } = await client.queries.lookupInvitation(
+            {code},
+            {authMode: "identityPool"}
+        );
+
+        if(errors?.length){
+            throw new Error("Invitation lookup falied");
+            
+        }
+
+        if (!data) {
+            invitationStatus.textContent = "We could not find this invitation. Please check your link.";
+            return;
+        }
+
+        const maximumPartySize = Number(data.maximumPartySize);
+
+        if (!Number.isInteger(maximumPartySize) || maximumPartySize < 1 || maximumPartySize > 20)
+        {
+            throw new Error("Invalid invitation allocation");
+        }
+
+        currentInvitation = data;
+
+        invitationStatus.textContent = 
+        `Welcome, ${data.primaryGuestName}.
+        We have reserved up to ${maximumPartySize}
+        ${maximumPartySize === 1? "seat" : "seats"} for you.`
+
+        quantitySelect.replaceChildren();
+
+        for (let size = 1; size <= maximumPartySize; size += 1 ){
+            const option = document.createElement("option");
+            option.value = String(size);
+            option.textContent = String(size);
+            quantitySelect.append(option);
+        }
+
+        quantitySelect.disabled = false;
+        rsvpButton.disabled = false;
+    }
+    catch (error)
+    {
+        console.error("Could not load invitation", error);
+        invitationStatus.textContent = "We could not check your invitation right now. Please try again later";
+    }
+}
+
+loadInvitation();
 
 function openRsvpModal() {
     attendanceStep.classList.remove("hidden");

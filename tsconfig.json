@@ -8,7 +8,12 @@
     "skipLibCheck": true,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "paths": {
+  "$amplify/*": [
+    "./.amplify/generated/*"
+  ]
+}
   },
   "include": [
     "amplify/**/*.ts"
