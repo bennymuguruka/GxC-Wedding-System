@@ -16,6 +16,7 @@ const schema = a
 
         invitationSentAt: a.datetime(),
         reminderSentAt: a.datetime(),
+        whatsappDeliveryStatus: a.string(),
       })
       .authorization((allow) => [allow.group("ADMINS")]),
 
