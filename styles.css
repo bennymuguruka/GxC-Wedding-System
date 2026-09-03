@@ -398,16 +398,16 @@ header h2{
   font: 400 1.08em/0.9 "Alex Brush", cursive;
 }
 
-#charcoal{
-  background: #3c312d;
+#dark-chocolate{
+  background: #0e0705;
 }
 
 #forest-green{
   background: #2e3b31;
 }
 
-#olive{
-  background: #524b39;
+#warm-caramel{
+  background: #703b1b;
 }
 
 #mocha{
@@ -660,6 +660,7 @@ header h2{
 
 #rsvpButton,
 #rsvpForm button{
+  min-height: 3rem;
   padding: 0.9rem 1.5rem;
   border: 1px solid var(--smoke);
   background: var(--smoke);
@@ -668,13 +669,25 @@ header h2{
   letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-#rsvpButton:hover,
+#rsvpButton:hover:not(:disabled),
 #rsvpButton:focus-visible,
-#rsvpForm button:hover,
+#rsvpForm button:hover:not(:disabled),
 #rsvpForm button:focus-visible{
   background: var(--gold);
+}
+
+#rsvpButton:disabled,
+#rsvpForm button:disabled,
+#rsvpClose:disabled{
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+#rsvpForm[aria-busy="true"] button:disabled{
+  cursor: progress;
 }
 
 #rsvpForm{
@@ -696,76 +709,254 @@ body.modal-open{
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: rgba(24, 25, 24, 0.72);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(24, 25, 24, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .rsvp-modal-card{
   position: relative;
   width: min(100%, 32rem);
   max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
   overflow-y: auto;
-  padding: clamp(2rem, 8vw, 3.5rem);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: clamp(1.5rem, 5vw, 3rem);
   border: 1px solid var(--gold-line);
   background: var(--ivory);
-  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.25);
+  box-shadow: 0 1.5rem 5rem rgba(0, 0, 0, 0.22);
+  text-align: center;
 }
 
 #rsvpClose{
   position: absolute;
-  top: 0.75rem;
-  right: 0.9rem;
+  top: 0.65rem;
+  right: 0.65rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
   border: 0;
+  border-radius: 50%;
   background: transparent;
   color: var(--smoke);
   font: 300 2rem/1 "Jost", sans-serif;
   cursor: pointer;
 }
 
+#rsvpClose:hover:not(:disabled){
+  background: rgba(112, 92, 13, 0.08);
+}
+
+#rsvpClose:focus-visible,
+#rsvpForm button:focus-visible{
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
 .form-step{
-  margin: 0 0 1rem;
+  margin: 0 1.5rem 1.25rem;
   color: var(--gold);
   font: 500 0.68rem "Jost", sans-serif;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
 .formHeader{
   margin: 0 0 1.5rem;
-  font: 500 1.8rem "Playfair Display", serif;
+  font: 400 clamp(1.65rem, 5vw, 1.9rem)/1.25 "Playfair Display", serif;
 }
 
-#rsvpForm h5,
-#rsvpForm label{
-  font: 500 0.8rem "Jost", sans-serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+#declineMessage{
+  margin: 0 0 1.5rem;
+  color: var(--muted-smoke);
+  font: 400 0.95rem/1.65 "Jost", sans-serif;
+}
+
+.attendance-options{
+  display: grid;
+  gap: 0.25rem;
+  margin: 1.75rem 0;
 }
 
 .attendance-choice{
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 1.5rem;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0;
+  font: 400 0.95rem/1.5 "Jost", sans-serif;
+  cursor: pointer;
 }
 
-#rsvpForm input[type="checkbox"]{
-  width: 1.2rem;
-  height: 1.2rem;
-  margin: 0 0.75rem 0 0;
+.attendance-choice:has(input:checked){
+  color: var(--gold);
+}
+
+.attendance-choice:has(input:focus-visible){
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.attendance-choice:has(input:disabled){
+  opacity: 0.6;
+  cursor: progress;
+}
+
+#rsvpForm input[type="radio"]{
+  flex: 0 0 auto;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
   accent-color: var(--gold);
 }
 
-#rsvpForm select{
+#rsvpForm .next{
+  min-width: 10rem;
+}
+
+#primaryGuestSummary{
+  margin: -0.5rem 0 1.75rem;
+  color: var(--muted-smoke);
+  font: 400 0.95rem/1.5 "Jost", sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.party-size-field{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+  text-align: left;
+}
+
+.party-size-field > label{
+  font: 500 0.95rem/1.4 "Jost", sans-serif;
+}
+
+.field-hint{
   display: block;
-  min-width: 5rem;
-  margin: 0 auto 1.5rem;
-  padding: 0.65rem;
-  border: 1px solid var(--gold-line);
-  background: var(--paper);
+  margin-top: 0.2rem;
+  color: var(--muted-smoke);
+  font: 400 0.8rem/1.4 "Jost", sans-serif;
+}
+
+#rsvpForm select,
+#additionalGuests input{
+  display: block;
+  min-height: 3.25rem;
+  padding: 0.8rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--gold-line);
+  border-radius: 0;
+  background: transparent;
   color: var(--smoke);
-  font-family: "Jost", sans-serif;
+  font: 400 1rem/1.5 "Jost", sans-serif;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#rsvpForm select{
+  flex: 0 0 5.5rem;
+  width: 5.5rem;
+  cursor: pointer;
+  padding-left: 0.75rem;
+}
+
+#rsvpForm select:focus-visible,
+#additionalGuests input:focus-visible{
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-color: var(--gold);
+}
+
+#additionalGuests:not(:empty){
+  display: grid;
+  gap: 1.5rem;
+  margin: 1.75rem 0 0;
+  text-align: left;
+}
+
+.additional-guest-field{
+  min-width: 0;
+}
+
+.additional-guest-field label{
+  display: block;
+  margin-bottom: 0.15rem;
+  color: var(--gold);
+  font: 500 0.7rem/1.5 "Jost", sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+#additionalGuests input{
+  width: 100%;
+  min-width: 0;
+}
+
+#additionalGuests input::placeholder{
+  color: #797b73;
+}
+
+#additionalGuests input:user-invalid{
+  border-color: #a34536;
+}
+
+#rsvpForm input:disabled,
+#rsvpForm select:disabled{
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.rsvp-actions{
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+#rsvpForm #Confirm{
+  flex: 1;
+}
+
+#rsvpForm #rsvpBack{
+  padding-inline: 1rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--gold);
+}
+
+#rsvpForm #rsvpBack:hover:not(:disabled){
+  background: rgba(112, 92, 13, 0.08);
+}
+
+#declineMessage{
+  margin-top: 1rem;
+  padding: 0.5rem 0;
+}
+
+#rsvpError:empty{
+  display: none;
+}
+
+#rsvpError:not(:empty){
+  margin: 1.5rem 0;
+  padding: 0.9rem 1rem;
+  border-left: 3px solid #a34536;
+  border-radius: 0.25rem;
+  background: #f9eee9;
+  color: #813529;
+  font: 400 0.9rem/1.6 "Jost", sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce){
+  #rsvpForm *,
+  #rsvpButton{
+    transition: none;
+  }
 }
 
 .rsvp-thanks{

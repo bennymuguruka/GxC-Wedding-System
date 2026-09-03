@@ -1,5 +1,6 @@
 import { a, defineData, type ClientSchema } from "@aws-amplify/backend";
 import { lookupInvitation } from "../functions/lookup-invitation/resource";
+import { submitRsvp } from "../functions/submit-rsvp/resource";
 
 const schema = a
   .schema({
@@ -25,6 +26,25 @@ const schema = a
       guestNames: a.string().array(),
       rsvpStatus: a.string().required(),
     }),
+
+    RsvpResponse: a.enum(["ATTENDING", "DECLINED"]),
+
+    RsvpSubmissionResult: a.customType({
+      success: a.boolean().required(),
+      rsvpStatus: a.ref("RsvpResponse").required(),
+      confirmedPartySize: a.integer().required(),
+      guestNames: a.string().required().array().required(),
+    }),
+
+    submitRsvp: a.mutation().arguments({
+      code: a.id().required(),
+      status: a.ref("RsvpResponse").required(),
+      partySize: a.integer().required(),
+      guestNames: a.string().required().array().required(),
+    })
+    .returns(a.ref("RsvpSubmissionResult"))
+    .authorization((allow) => [allow.guest()])
+    .handler(a.handler.function(submitRsvp)),
 
     lookupInvitation: a
       .query()
