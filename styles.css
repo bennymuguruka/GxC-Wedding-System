@@ -11,6 +11,52 @@
   display: none !important;
 }
 
+[hidden],
+body.invitation-locked > :not(#invitationLanding):not(script),
+body:not(.invitation-locked) > #invitationLanding{
+  display: none !important;
+}
+
+.invitation-landing{
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  text-align: center;
+}
+
+.landing-content{ max-width: 30rem; }
+.landing-monogram{
+  margin: 0 0 1.5rem;
+  font: 400 clamp(5rem, 18vw, 8rem)/1 "Cormorant Garamond", serif;
+}
+.landing-monogram span{
+  color: var(--gold);
+  font-family: "Alex Brush", cursive;
+  margin: 0 -0.12em;
+}
+.landing-content h1{
+  margin: 0;
+  font: 400 clamp(2.2rem, 7vw, 3.5rem)/1.15 "Cormorant Garamond", serif;
+}
+.landing-announcement{
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.875rem;
+  margin: 1.25rem 0 2.5rem;
+}
+#landingStatus, .landing-content noscript{ line-height: 1.7; }
+#retryInvitation{
+  background: transparent;
+  color: var(--smoke);
+  border: 0;
+  border-bottom: 1px solid var(--gold);
+  padding: 0.65rem 0.2rem;
+  font: inherit;
+  cursor: pointer;
+}
+
 *{
   box-sizing: border-box;
 }

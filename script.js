@@ -157,6 +157,10 @@ function setSaving(saving) {
 
 
 
+const landingStatus = document.querySelector("#landingStatus");
+const retryInvitation = document.querySelector("#retryInvitation");
+retryInvitation.addEventListener("click", loadInvitation);
+
 async function loadInvitation() {
     const code = new URLSearchParams(window.location.search).get("code");
 
@@ -164,6 +168,9 @@ async function loadInvitation() {
         invitationStatus.textContent = "Please use the personal invitation link sent to you.";
         return;
     }
+
+    landingStatus.textContent = "Opening your invitation…";
+    retryInvitation.hidden = true;
 
     try{
         const {data, errors } = await client.queries.lookupInvitation(
@@ -178,6 +185,7 @@ async function loadInvitation() {
 
         if (!data) {
             invitationStatus.textContent = "We could not find this invitation. Please check your link.";
+            landingStatus.textContent = invitationStatus.textContent;
             return;
         }
 
@@ -206,11 +214,14 @@ async function loadInvitation() {
 
         quantitySelect.disabled = false;
         rsvpButton.disabled = false;
+        document.body.classList.remove("invitation-locked");
     }
     catch (error)
     {
         console.error("Could not load invitation", error);
         invitationStatus.textContent = "We could not check your invitation right now. Please try again later";
+        landingStatus.textContent = invitationStatus.textContent;
+        retryInvitation.hidden = false;
     }
 }
 
