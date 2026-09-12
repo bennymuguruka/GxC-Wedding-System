@@ -55,10 +55,7 @@ const schema = a
       .returns(a.ref("InvitationLookupResult"))
       .authorization((allow) => [allow.guest()])
       .handler(a.handler.function(lookupInvitation)),
-  })
-  .authorization((allow) => [
-    allow.resource(lookupInvitation).to(["query"]),
-  ]);
+  });
 
 export type Schema = ClientSchema<typeof schema>;
 
