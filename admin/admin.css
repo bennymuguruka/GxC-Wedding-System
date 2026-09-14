@@ -165,9 +165,92 @@ button:focus-visible,
     min-width: 7rem;
 }
 
-.report-table td:first-child,
-.report-table td:nth-child(6) {
+.report-table td:nth-child(2),
+.report-table td:nth-child(7) {
     min-width: 12rem;
+}
+
+.report-table th:first-child,
+.report-table td:first-child {
+    min-width: 3rem;
+    width: 3rem;
+}
+
+.report-table input[type="checkbox"] {
+    width: 1.2rem;
+    height: 1.2rem;
+    accent-color: var(--gold);
+}
+
+.report-table tr.is-selected {
+    background: rgba(112, 92, 13, 0.08);
+}
+
+.invitation-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.invitation-toolbar label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    flex: 1 1 12rem;
+}
+
+.invitation-toolbar label:first-child {
+    flex: 0 1 calc((100% - 3rem) / 2);
+}
+
+.invitation-toolbar input,
+.invitation-toolbar select {
+    width: 100%;
+    min-height: 2.25rem;
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+}
+
+.invitation-toolbar input:focus-visible,
+.invitation-toolbar select:focus-visible,
+.report-table input:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
+
+.invitation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    flex-basis: 100%;
+    gap: 0.75rem;
+}
+
+.invitation-actions button {
+    min-height: 2.25rem;
+    padding: 0.35rem 1.25rem;
+}
+
+@media (max-width: 600px) {
+    .invitation-toolbar label:first-child {
+        flex-basis: 100%;
+    }
+}
+
+.invitation-count,
+.batch-status {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--muted);
+}
+
+.batch-status:empty {
+    display: none;
 }
 
 #signInError {
@@ -194,4 +277,94 @@ button:focus-visible,
     outline: none;
     border-bottom-color: var(--gold);
     box-shadow: inset 0 -1px 0 var(--gold);
+}
+
+#dashboardNav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 1.5rem 0;
+}
+
+#dashboardNav button {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--line);
+}
+
+#dashboardNav button:hover,
+#dashboardNav button[aria-current="page"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: white;
+}
+
+.send-confirmation {
+    width: min(34rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    padding: clamp(1.25rem, 4vw, 2rem);
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 1.5rem 5rem rgba(0, 0, 0, 0.2);
+    overflow-y: auto;
+}
+
+.send-confirmation::backdrop {
+    background: rgba(25, 30, 25, 0.55);
+}
+
+.send-confirmation h2 {
+    margin: 0;
+    font-size: 1.8rem;
+}
+
+.send-confirmation p {
+    color: var(--muted);
+}
+
+.confirmation-recipients {
+    max-height: 15rem;
+    overflow-y: auto;
+    list-style: none;
+    padding: 0;
+    margin: 1.25rem 0;
+    border-top: 1px solid var(--line);
+}
+
+.confirmation-recipients li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--line);
+    overflow-wrap: anywhere;
+}
+
+.confirmation-recipients span {
+    color: var(--muted);
+}
+
+.confirmation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+.confirmation-actions button {
+    min-height: 2.25rem;
+    padding: 0.35rem 1.25rem;
+}
+
+.confirmation-actions .secondary-button {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--line);
+}
+
+.confirmation-actions .secondary-button:hover {
+    border-color: var(--ink);
 }

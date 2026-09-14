@@ -65,6 +65,17 @@ if (!/^[1-9]\d{7,14}$/.test(recipient)) {
                     language: { code: language },
                     components: [
                         {
+                            type: "header",
+                            parameters: [
+                                {
+                                    type: "image",
+                                    image: {
+                                        link: "https://www.carolxguellor.dpdns.org/whatsapp-invitation.png",
+                                    },
+                                },
+                            ],
+                        },
+                        {
                             type: "body",
                             parameters: [{ type: "text", text: name }],
                         },
