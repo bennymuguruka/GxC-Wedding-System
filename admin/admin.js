@@ -141,11 +141,11 @@ function renderTotals(invitations) {
     const attending = invitations.filter((invitation) => invitation.rsvpStatus === "ATTENDING");
     const declined = invitations.filter((invitation) => invitation.rsvpStatus === "DECLINED");
     const allocatedSeats = invitations.reduce((total, invitation) => total + (Number(invitation.maximumPartySize) || 0), 0);
-    const confirmedAttendance = attending.reduce((total, invitation) => total + (Number(invitation.confirmedPartySize) || 0),0);
+    const confirmedAttendance = attending.reduce((total, invitation) => total + (Number(invitation.confirmedPartySize) || 0), 0);
 
     const responses = attending.length + declined.length;
 
-    const responseRate = invitations.length? Math.round((responses/invitations.length) * 1000) / 10: 0;
+    const responseRate = invitations.length ? Math.round((responses / invitations.length) * 1000) / 10 : 0;
 
     const totals = [
         ["Total invitations", invitations.length],
@@ -218,7 +218,8 @@ function renderInvitationTable(invitations) {
         "Additional guests",
         "Invitation sent",
         "Reminder sent",
-        "WhatsApp delivery"
+        "WhatsApp delivery",
+        "Actions"
     ];
 
     headings.forEach((heading) => {
@@ -249,7 +250,7 @@ function renderInvitationTable(invitations) {
             DECLINED: "Declined"
         };
 
-        const additionalNames = attending? (invitation.guestNames ?? []).filter((name) => typeof name === "string" && name.trim()).join(","):"";
+        const additionalNames = attending ? (invitation.guestNames ?? []).filter((name) => typeof name === "string" && name.trim()).join(",") : "";
         const deliveryStatus = invitation.whatsappDeliveryStatus
             ? invitation.whatsappDeliveryStatus.toLowerCase().replaceAll("_", " ")
             : "Not recorded";
@@ -259,7 +260,7 @@ function renderInvitationTable(invitations) {
             invitation.phoneNumber ?? "-",
             invitation.maximumPartySize ?? "-",
             statusLabels[status] ?? "Unknown",
-            attending ? invitation.confirmedPartySize ?? "Not recorded": status === "DECLINED" ? 0 : "-",
+            attending ? invitation.confirmedPartySize ?? "Not recorded" : status === "DECLINED" ? 0 : "-",
             additionalNames || "-",
             formatReportDate(invitation.invitationSentAt),
             formatReportDate(invitation.reminderSentAt),
@@ -271,6 +272,46 @@ function renderInvitationTable(invitations) {
             cell.textContent = String(value);
             row.append(cell);
         });
+
+        const actionCell = document.createElement("td");
+        const sendButton = document.createElement("button");
+        const sendStatus = document.createElement("span");
+
+        sendButton.type = "button";
+        sendButton.textContent = "Send invitation";
+        sendButton.disabled = !invitation.id || !invitation.phoneNumber;
+        sendStatus.setAttribute("role", "status");
+
+        sendButton.addEventListener("click", async () => {
+            sendButton.disabled = true;
+            sendButton.textContent = "Sending...";
+            sendStatus.textContent = "";
+
+            try {
+                const { data, errors } = await client.mutations.sendInvitation(
+                    { code: invitation.id },
+                    { authMode: "userPool" }
+                );
+
+                if (errors?.length || !data) {
+                    throw new Error(
+                        errors?.[0]?.message || "No message ID was returned"
+                    );
+                }
+
+                sendStatus.textContent = " Accepted by WhatsApp.";
+                sendButton.textContent = "Send again";
+            } catch (error) {
+                sendStatus.textContent =
+                    ` ${error.message || "Could not send invitation."}`;
+                sendButton.textContent = "Try again";
+            } finally {
+                sendButton.disabled = false;
+            }
+        });
+
+        actionCell.append(sendButton, sendStatus);
+        row.append(actionCell);
 
         body.append(row);
     });
@@ -286,11 +327,11 @@ async function loadReport() {
     reportContent.replaceChildren();
     dashboardStatus.textContent = "Loading invitations...";
 
-    try{
+    try {
         const invitations = [];
         let nextToken;
 
-        do{
+        do {
             const result = await client.models.Invitation.list({
                 authMode: "userPool",
                 limit: 100,
@@ -308,14 +349,14 @@ async function loadReport() {
             invitations.push(...(result.data ?? []));
             nextToken = result.nextToken ?? undefined;
         }
-        while(nextToken);
+        while (nextToken);
 
         renderTotals(invitations);
         renderInvitationTable(invitations);
 
-        dashboardStatus.textContent = invitations.length?"":"No invitations have been added yet.";
+        dashboardStatus.textContent = invitations.length ? "" : "No invitations have been added yet.";
     }
-    catch{
+    catch {
         if (request !== reportRequest) {
             return;
         }
