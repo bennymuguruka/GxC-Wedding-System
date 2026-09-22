@@ -166,7 +166,7 @@ button:focus-visible,
 }
 
 .report-table td:nth-child(2),
-.report-table td:nth-child(7) {
+.report-table td:nth-child(3) {
     min-width: 12rem;
 }
 
@@ -251,6 +251,121 @@ button:focus-visible,
 
 .batch-status:empty {
     display: none;
+}
+
+.seating-note,
+.seating-status,
+.seating-empty,
+.seating-table > p,
+.unassigned-parties > p {
+    color: var(--muted);
+}
+
+.table-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+    margin: 1.5rem 0 0.75rem;
+}
+
+.table-form label {
+    display: flex;
+    flex: 1 1 12rem;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.table-form input,
+.seating-party select {
+    min-height: 2.25rem;
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+}
+
+.table-form button {
+    min-height: 2.25rem;
+    padding: 0.35rem 1.25rem;
+}
+
+.seating-status {
+    min-height: 1.5rem;
+    margin: 0.75rem 0;
+}
+
+.seating-summary {
+    margin: 1.5rem 0;
+    font-family: Georgia, serif;
+    font-size: 1.25rem;
+}
+
+.seating-tables {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+    gap: 1rem;
+}
+
+.seating-table,
+.unassigned-parties {
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+}
+
+.seating-table h4,
+.unassigned-parties h4 {
+    margin: 0;
+    font-family: Georgia, serif;
+    font-size: 1.35rem;
+    font-weight: 400;
+}
+
+.seating-table > p {
+    margin: 0.5rem 0 1rem;
+}
+
+.seating-parties {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0;
+    margin: 1rem 0 0;
+    list-style: none;
+}
+
+.seating-party {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+}
+
+.seating-party strong,
+.seating-party span {
+    display: block;
+}
+
+.seating-party span {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.unassigned-parties {
+    margin-top: 1.5rem;
+}
+
+@media (max-width: 600px) {
+    .seating-party {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .seating-party select {
+        width: 100%;
+    }
 }
 
 #signInError {

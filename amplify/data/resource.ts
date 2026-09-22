@@ -18,6 +18,14 @@ const schema = a
         invitationSentAt: a.datetime(),
         reminderSentAt: a.datetime(),
         whatsappDeliveryStatus: a.string(),
+        seatingTableId: a.id(),
+      })
+      .authorization((allow) => [allow.group("ADMINS")]),
+
+    SeatingTable: a
+      .model({
+        name: a.string().required(),
+        capacity: a.integer().required(),
       })
       .authorization((allow) => [allow.group("ADMINS")]),
 
