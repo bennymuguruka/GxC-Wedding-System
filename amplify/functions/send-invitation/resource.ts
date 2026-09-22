@@ -2,6 +2,7 @@ import {defineFunction, secret} from "@aws-amplify/backend";
 
 export const sendInvitation = defineFunction({
     name: "send-invitation",
+    timeoutSeconds: 30,
     entry: "./handler.ts",
     resourceGroupName: "data",
     environment: {
