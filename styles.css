@@ -1123,3 +1123,19 @@ body.modal-open{
     min-height: 5rem;
   }
 }
+/* Keep the policy link visible after an invitation is opened. */
+.site-privacy-link {
+  padding: 2rem;
+  text-align: center;
+}
+
+.landing-content a,
+.site-privacy-link a {
+  color: #705c0d;
+}
+
+.landing-content a:focus-visible,
+.site-privacy-link a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
