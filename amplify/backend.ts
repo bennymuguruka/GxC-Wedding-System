@@ -37,6 +37,7 @@ backend.sendInvitation.addEnvironment(
 invitationTable.grant(
   backend.sendInvitation.resources.lambda,
   "dynamodb:GetItem",
+  "dynamodb:UpdateItem",
 );
 
 backend.lookupInvitation.addEnvironment("INVITATION_TABLE_NAME", invitationTable.tableName);
@@ -51,3 +52,6 @@ invitationTable.grant(
   backend.submitRsvp.resources.lambda,
   "dynamodb:UpdateItem",
 );
+
+backend.whatsappWebhook.addEnvironment("INVITATION_TABLE_NAME", invitationTable.tableName);
+invitationTable.grant(backend.whatsappWebhook.resources.lambda, "dynamodb:UpdateItem");

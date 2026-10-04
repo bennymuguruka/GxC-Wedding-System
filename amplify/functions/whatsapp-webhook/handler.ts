@@ -1,4 +1,7 @@
+import { DynamoDBClient, UpdateItemCommand } from "@aws-sdk/client-dynamodb";
 import { createHmac, timingSafeEqual } from "node:crypto";
+
+const dynamodb = new DynamoDBClient({});
 
 type WebhookEvent = {
     requestContext: { http: { method: string } };
@@ -31,6 +34,7 @@ function asRecord(value: unknown): Record<string, unknown> {
 }
 
 export const handler = async (event: WebhookEvent) => {
+    const tableName = process.env.INVITATION_TABLE_NAME;
     const verifyToken = process.env.META_WEBHOOK_VERIFY_TOKEN;
     const appSecret = process.env.META_APP_SECRET;
     const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
@@ -71,6 +75,7 @@ export const handler = async (event: WebhookEvent) => {
     if (payload.object !== "whatsapp_business_account") {
         return response(404, "Unsupported webhook object");
     }
+    if (!tableName) return response(503, "Tracking is not configured");
     for (const entry of Array.isArray(payload.entry) ? payload.entry : []) {
         const changes = asRecord(entry).changes;
         for (const change of Array.isArray(changes) ? changes : []) {
@@ -82,6 +87,41 @@ export const handler = async (event: WebhookEvent) => {
                 const status = asRecord(item);
                 if (typeof status.id !== "string" || typeof status.status !== "string" ||
                     !["sent", "delivered", "read", "failed"].includes(status.status)) continue;
+                // Older messages have no correlation data and cannot be safely
+                // associated with an invitation using a recipient phone number.
+                if (typeof status.biz_opaque_callback_data !== "string") continue;
+                let correlation: Record<string, unknown>;
+                try {
+                    correlation = asRecord(JSON.parse(status.biz_opaque_callback_data));
+                } catch { continue; }
+                const { code, attemptId } = correlation;
+                if (typeof code !== "string" || !code || typeof attemptId !== "string" || !attemptId) continue;
+                const ranks: Record<string, number> = { sent: 2, failed: 3, delivered: 4, read: 5 };
+                const timestamp = typeof status.timestamp === "string" ? Number(status.timestamp) * 1000 : NaN;
+                if (!Number.isFinite(timestamp) || timestamp < 0 || timestamp > 8640000000000000) continue;
+                const statusAt = new Date(timestamp).toISOString();
+                try {
+                    await dynamodb.send(new UpdateItemCommand({
+                        TableName: tableName, Key: { id: { S: code } },
+                        UpdateExpression: "SET whatsappMessageId = :message, whatsappDeliveryStatus = :status, whatsappStatusRank = :rank, whatsappStatusAt = :time, updatedAt = :now" +
+                            (status.status !== "failed" ? ", invitationSentAt = if_not_exists(invitationSentAt, :time)" : ""),
+                        ConditionExpression: "attribute_exists(id) AND whatsappSendAttemptId = :attempt AND (attribute_not_exists(whatsappStatusRank) OR whatsappStatusRank < :rank)",
+                        ExpressionAttributeValues: {
+                            ":message": { S: status.id }, ":status": { S: status.status },
+                            ":rank": { N: String(ranks[status.status]) },
+                            ":time": { S: statusAt }, ":now": { S: new Date().toISOString() },
+                            ":attempt": { S: attemptId },
+                        },
+                    }));
+                } catch (error) {
+                    if (!(error instanceof Error && error.name === "ConditionalCheckFailedException")) {
+                        console.error("Could not persist WhatsApp status", {
+                            errorType: error instanceof Error ? error.name : "UnknownError",
+                        });
+                        // Non-200 allows Meta to retry transient database failures.
+                        return response(503, "Unable to save delivery status");
+                    }
+                }
                 // Log only status metadata, never the full payload, tokens or guest details.
                 console.info("WhatsApp delivery status", {
                     messageId: status.id,

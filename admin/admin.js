@@ -361,7 +361,8 @@ function renderInvitationTable(invitations) {
             row.append(cell);
         });
         const entry = {
-            invitation, status, row, checkbox, accepted: false,
+            invitation, status, row, checkbox,
+            accepted: Boolean(invitation.invitationSentAt || invitation.whatsappDeliveryStatus) && invitation.whatsappDeliveryStatus !== "failed",
             searchable: [invitation.primaryGuestName, invitation.phoneNumber, invitation.id, ...names].join(" ").toLowerCase()
         };
         checkbox.addEventListener("change", () => {
@@ -456,9 +457,15 @@ function renderInvitationTable(invitations) {
                     );
                     if (errors?.length || !data) throw new Error(errors?.[0]?.message || "No message ID was returned");
                     entry.accepted = true;
+                    entry.invitation.whatsappDeliveryStatus = "accepted";
+                    entry.row.lastElementChild.textContent = "accepted";
                     selected.delete(entry);
                     accepted += 1;
                 } catch (error) {
+                    // The send may have reached Meta even if the response was lost.
+                    entry.accepted = true;
+                    selected.delete(entry);
+                    entry.row.lastElementChild.textContent = "Unconfirmed - refresh to check";
                     failed += 1;
                 }
                 updateSelection();
