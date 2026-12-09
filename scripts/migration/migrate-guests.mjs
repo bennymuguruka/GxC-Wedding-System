@@ -31,6 +31,7 @@ for (const invitation of invitations) {
   }
   const names = [primaryName, ...additionalNames];
   const legacyTable = itemValue(invitation, "seatingTableId");
+  const now = new Date().toISOString();
   for (let number = 1; number <= Math.max(names.length, activeCount, 1); number += 1) {
     const key = guestId(id, number);
     const existing = existingById.get(key);
@@ -38,13 +39,13 @@ for (const invitation of invitations) {
     const name = names[number - 1] ?? itemValue(existing, "name") ?? `Guest ${number}`;
     const legacySeat = number === 1 && active && legacyTable && !itemValue(existing, "seatingTableID") ? legacyTable : undefined;
     if (!existing) {
-      creates.push({ TableName: guestTable, Item: { id: { S: key }, invitationID: { S: id }, guestNumber: { N: String(number) }, name: { S: name }, isPrimary: { BOOL: number === 1 }, isActive: { BOOL: active }, ...(legacySeat ? { seatingTableID: { S: legacySeat } } : {}) }, ConditionExpression: "attribute_not_exists(id)" });
+      creates.push({ TableName: guestTable, Item: { id: { S: key }, invitationID: { S: id }, guestNumber: { N: String(number) }, name: { S: name }, isPrimary: { BOOL: number === 1 }, isActive: { BOOL: active }, createdAt: { S: now }, updatedAt: { S: now }, ...(legacySeat ? { seatingTableID: { S: legacySeat } } : {}) }, ConditionExpression: "attribute_not_exists(id)" });
       manifest.push({ action: "create", guestID: key, invitationID: id, ...(legacySeat ? { seatingTableID: legacySeat } : {}) });
     } else {
       const expression = active
         ? "SET #name = :name, #active = :active, updatedAt = :now"
         : "SET #name = :name, #active = :active, updatedAt = :now REMOVE #seat";
-      const values = { ":name": { S: name }, ":active": { BOOL: active }, ":now": { S: new Date().toISOString() } };
+      const values = { ":name": { S: name }, ":active": { BOOL: active }, ":now": { S: now } };
       if (legacySeat) { expression += ", #seat = :legacySeat"; values[":legacySeat"] = { S: legacySeat }; }
       updates.push({ TableName: guestTable, Key: { id: { S: key } }, UpdateExpression: expression, ExpressionAttributeNames: { "#name": "name", "#active": "isActive", "#seat": "seatingTableID" }, ExpressionAttributeValues: values });
       manifest.push({ action: "update", guestID: key, invitationID: id, active, ...(legacySeat ? { seatingTableID: legacySeat } : {}) });
