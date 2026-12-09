@@ -28,11 +28,13 @@ backend.addOutput({
 });
 
 const invitationTable = backend.data.resources.tables["Invitation"];
+const guestTable = backend.data.resources.tables["Invitation"];
 
 backend.sendInvitation.addEnvironment(
   "INVITATION_TABLE_NAME",
   invitationTable.tableName,
 );
+
 
 invitationTable.grant(
   backend.sendInvitation.resources.lambda,
@@ -48,9 +50,19 @@ backend.submitRsvp.addEnvironment(
   invitationTable.tableName,
 );
 
+backend.submitRsvp.addEnviroment(
+  "GUEST_TABLE_NAME",
+  guestTable.tableName
+);
+
 invitationTable.grant(
   backend.submitRsvp.resources.lambda,
-  "dynamodb:UpdateItem",
+  "dynamodb:TransactionWriteItems",
+);
+
+guestTable.grant(
+  backend.submitRsvp.resources.lambda,
+  "dynamodb:TransactionWriteItems"
 );
 
 backend.whatsappWebhook.addEnvironment("INVITATION_TABLE_NAME", invitationTable.tableName);
