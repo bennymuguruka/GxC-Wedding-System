@@ -685,6 +685,9 @@ function renderIndividualSeating(guests, tables) {
     seatingContent.replaceChildren();
     const title = document.createElement("h3");
     title.textContent = "Individual seating plan";
+    const exportActions = document.createElement("div");
+    exportActions.className = "invitation-actions seating-export-actions";
+    exportActions.innerHTML = `<button type="button" data-export="pdf">Print / save PDF</button><button type="button" data-export="doc" class="secondary-button">Download Word document</button>`;
     const toolbar = document.createElement("div");
     toolbar.className = "invitation-toolbar";
     toolbar.innerHTML = `<label>Search guests <input type="search" placeholder="Guest name" autocomplete="off"></label><label>Show <select><option value="all">All active guests</option><option value="assigned">Assigned</option><option value="unassigned">Unassigned</option></select></label><p class="invitation-count" role="status"></p>`;
@@ -698,6 +701,37 @@ function renderIndividualSeating(guests, tables) {
     list.className = "seating-parties";
     const tableById = new Map(tables.map((table) => [table.id, table]));
     const occupancy = (tableId) => guests.filter((guest) => guest.isActive && guest.seatingTableID === tableId).length;
+
+    function seatingRows() {
+        return guests.filter((guest) => guest.isActive).sort((a, b) => invitationCollator.compare(a.name, b.name)).map((guest) => {
+            const table = tableById.get(guest.seatingTableID);
+            return { name: guest.name, table: table?.name ?? "Unassigned", invitationID: guest.invitationID };
+        });
+    }
+
+    function exportMarkup() {
+        const escapeHtml = (value) => String(value).replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[character]));
+        const rows = seatingRows().map((row) => `<tr><td>${escapeHtml(row.name)}</td><td>${escapeHtml(row.table)}</td><td>${escapeHtml(row.invitationID)}</td></tr>`).join("");
+        const date = new Intl.DateTimeFormat("en-ZA", { dateStyle: "long", timeZone: "Africa/Johannesburg" }).format(new Date());
+        return `<!doctype html><html><head><meta charset="utf-8"><title>Wedding seating chart</title><style>body{font-family:Arial,sans-serif;color:#2d241f;padding:28px}h1{margin-bottom:4px}p{color:#66574f}table{border-collapse:collapse;width:100%;margin-top:24px}th,td{border:1px solid #cdbfb5;padding:9px;text-align:left}th{background:#eee5df}@media print{button{display:none}}</style></head><body><h1>Carol &amp; Guellor — Seating Chart</h1><p>Generated ${date}</p><table><thead><tr><th>Guest</th><th>Table</th><th>Invitation ID</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
+    }
+
+    exportActions.querySelector('[data-export="pdf"]').addEventListener("click", () => {
+        const popup = window.open("", "_blank", "noopener,noreferrer");
+        if (!popup) { status.textContent = "Please allow pop-ups to export the PDF."; return; }
+        popup.document.write(exportMarkup());
+        popup.document.close();
+        popup.focus();
+        popup.addEventListener("load", () => popup.print(), { once: true });
+    });
+    exportActions.querySelector('[data-export="doc"]').addEventListener("click", () => {
+        const blob = new Blob([exportMarkup()], { type: "application/msword" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "wedding-seating-chart.doc";
+        link.click();
+        URL.revokeObjectURL(link.href);
+    });
 
     function render() {
         const query = search.value.trim().toLowerCase();
@@ -757,7 +791,7 @@ function renderIndividualSeating(guests, tables) {
     }
     search.addEventListener("input", render);
     filter.addEventListener("change", render);
-    seatingContent.append(title, toolbar, status, list);
+    seatingContent.append(title, exportActions, toolbar, status, list);
     render();
 }
 
