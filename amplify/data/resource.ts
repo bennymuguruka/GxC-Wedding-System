@@ -25,6 +25,10 @@ const schema = a
         seatingTableId: a.id(),
       })
       .authorization((allow) => [allow.group("ADMINS")]),
+    
+    Guest: a
+      .model({
+        
 
     SeatingTable: a
       .model({
