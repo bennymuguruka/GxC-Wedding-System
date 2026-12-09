@@ -28,7 +28,14 @@ const schema = a
     
     Guest: a
       .model({
-        
+        invitationID: a.id(),
+        name: a.string().required(),
+        isPrimary: a.boolean().required(),
+        seatingTableID: a.id(),
+        createdAt: a.datetime(),
+        updatedAt:a.datetime()
+      })
+      .authorization((allow) => [allow.group("ADMINS")]),
 
     SeatingTable: a
       .model({
