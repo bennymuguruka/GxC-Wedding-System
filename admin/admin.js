@@ -861,7 +861,7 @@ async function loadReport() {
             do {
                 const result = await client.models.Guest.list({ authMode: "userPool", limit: 100, nextToken });
                 if (request !== reportRequest) return;
-                if (result.errors?.length) throw new Error("Guest seating data could not be loaded");
+                if (result.errors?.length) throw new Error(result.errors.map((error) => error.message).join("; ") || "Guest seating data could not be loaded");
                 guests.push(...(result.data ?? []));
                 nextToken = result.nextToken ?? undefined;
             } while (nextToken);
