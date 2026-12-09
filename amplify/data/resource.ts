@@ -30,6 +30,7 @@ const schema = a
       .model({
         invitationID: a.id().required(),
         name: a.string().required(),
+        guestNumber: a.integer().required(),
         isPrimary: a.boolean().required(),
         seatingTableID: a.id(),
       })
