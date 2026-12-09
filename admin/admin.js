@@ -857,20 +857,25 @@ async function loadReport() {
         while (nextToken);
 
         const guests = [];
-        nextToken = undefined;
-        do {
-            const result = await client.models.Guest.list({ authMode: "userPool", limit: 100, nextToken });
-            if (request !== reportRequest) return;
-            if (result.errors?.length) throw new Error("Guest seating data could not be loaded");
-            guests.push(...(result.data ?? []));
-            nextToken = result.nextToken ?? undefined;
-        } while (nextToken);
+        let guestLoadWarning = "";
+        try {
+            nextToken = undefined;
+            do {
+                const result = await client.models.Guest.list({ authMode: "userPool", limit: 100, nextToken });
+                if (request !== reportRequest) return;
+                if (result.errors?.length) throw new Error("Guest seating data could not be loaded");
+                guests.push(...(result.data ?? []));
+                nextToken = result.nextToken ?? undefined;
+            } while (nextToken);
+        } catch {
+            guestLoadWarning = "Individual guest seating is not available until the Guest schema is deployed.";
+        }
 
         renderTotals(invitations);
         renderInvitationTable(invitations);
         renderIndividualSeating(guests, tables);
 
-        dashboardStatus.textContent = invitations.length ? "" : "No invitations have been added yet.";
+        dashboardStatus.textContent = guestLoadWarning || (invitations.length ? "" : "No invitations have been added yet.");
     }
     catch {
         if (request !== reportRequest) {
