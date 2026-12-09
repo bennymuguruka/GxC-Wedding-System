@@ -16,6 +16,9 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
+  "overrides": {
+    "semver": "7.8.5"
+  },
   "dependencies": {
     "aws-amplify": "^6.20.0"
   },
