@@ -28,13 +28,15 @@ const schema = a
     
     Guest: a
       .model({
-        invitationID: a.id(),
+        invitationID: a.id().required(),
         name: a.string().required(),
         isPrimary: a.boolean().required(),
         seatingTableID: a.id(),
-        createdAt: a.datetime(),
-        updatedAt:a.datetime()
       })
+      .secondaryIndexes((index) => [
+        index("invitationID"),
+        index("seatingTableID")
+      ])
       .authorization((allow) => [allow.group("ADMINS")]),
 
     SeatingTable: a
