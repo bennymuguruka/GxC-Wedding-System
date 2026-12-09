@@ -35,6 +35,7 @@ function asRecord(value: unknown): Record<string, unknown> {
 
 export const handler = async (event: WebhookEvent) => {
     const tableName = process.env.INVITATION_TABLE_NAME;
+    const messageTableName = process.env.WHATSAPP_MESSAGE_TABLE_NAME;
     const verifyToken = process.env.META_WEBHOOK_VERIFY_TOKEN;
     const appSecret = process.env.META_APP_SECRET;
     const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
@@ -75,7 +76,7 @@ export const handler = async (event: WebhookEvent) => {
     if (payload.object !== "whatsapp_business_account") {
         return response(404, "Unsupported webhook object");
     }
-    if (!tableName) return response(503, "Tracking is not configured");
+    if (!tableName || !messageTableName) return response(503, "Tracking is not configured");
     for (const entry of Array.isArray(payload.entry) ? payload.entry : []) {
         const changes = asRecord(entry).changes;
         for (const change of Array.isArray(changes) ? changes : []) {
@@ -94,7 +95,34 @@ export const handler = async (event: WebhookEvent) => {
                 try {
                     correlation = asRecord(JSON.parse(status.biz_opaque_callback_data));
                 } catch { continue; }
-                const { code, attemptId } = correlation;
+                const { code, attemptId, messageID } = correlation;
+                if (typeof messageID === "string" && messageID) {
+                    const ranks: Record<string, number> = { sent: 2, failed: 3, delivered: 4, read: 5 };
+                    const timestamp = typeof status.timestamp === "string" ? Number(status.timestamp) * 1000 : NaN;
+                    if (!Number.isFinite(timestamp) || timestamp < 0 || timestamp > 8640000000000000) continue;
+                    const statusAt = new Date(timestamp).toISOString();
+                    const statusFields = status.status === "delivered"
+                        ? ", deliveredAt = :time"
+                        : status.status === "read"
+                            ? ", readAt = :time"
+                            : status.status === "failed" ? ", failedAt = :time, failureReason = :reason" : "";
+                    try {
+                        await dynamodb.send(new UpdateItemCommand({
+                            TableName: messageTableName,
+                            Key: { id: { S: messageID } },
+                            UpdateExpression: `SET #status = :status, metaMessageID = :message, updatedAt = :now${statusFields}`,
+                            ConditionExpression: "attribute_exists(id) AND (attribute_not_exists(statusRank) OR statusRank < :rank)",
+                            ExpressionAttributeNames: { "#status": "status" },
+                            ExpressionAttributeValues: {
+                                ":status": { S: status.status }, ":message": { S: status.id }, ":rank": { N: String(ranks[status.status]) }, ":now": { S: new Date().toISOString() }, ":time": { S: statusAt },
+                                ...(status.status === "failed" ? { ":reason": { S: JSON.stringify(status.errors ?? []).slice(0, 500) } } : {}),
+                            },
+                        }));
+                    } catch (error) {
+                        if (!(error instanceof Error && error.name === "ConditionalCheckFailedException")) return response(503, "Unable to save delivery status");
+                    }
+                    continue;
+                }
                 if (typeof code !== "string" || !code || typeof attemptId !== "string" || !attemptId) continue;
                 const ranks: Record<string, number> = { sent: 2, failed: 3, delivered: 4, read: 5 };
                 const timestamp = typeof status.timestamp === "string" ? Number(status.timestamp) * 1000 : NaN;

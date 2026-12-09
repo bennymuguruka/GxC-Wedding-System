@@ -2,6 +2,8 @@ import { a, defineData, type ClientSchema } from "@aws-amplify/backend";
 import { lookupInvitation } from "../functions/lookup-invitation/resource";
 import { submitRsvp } from "../functions/submit-rsvp/resource";
 import { sendInvitation } from "../functions/send-invitation/resource";
+import { seating } from "../functions/seating/resource";
+import { sendReminder } from "../functions/send-reminder/resource";
 
 const schema = a
   .schema({
@@ -9,6 +11,7 @@ const schema = a
       .model({
         primaryGuestName: a.string().required(),
         phoneNumber: a.string().required(),
+        whatsappOptIn: a.boolean(),
         maximumPartySize: a.integer().required(),
 
         confirmedPartySize: a.integer(),
@@ -24,6 +27,43 @@ const schema = a
         whatsappStatusAt: a.datetime(),
         seatingTableId: a.id(),
       })
+      .authorization((allow) => [allow.group("ADMINS")]),
+
+    WhatsAppMessage: a
+      .model({
+        invitationID: a.id().required(),
+        phoneNumber: a.string().required(),
+        messageType: a.string().required(),
+        batchID: a.string().required(),
+        metaMessageID: a.string(),
+        status: a.string().required(),
+        statusRank: a.integer(),
+        sentAt: a.datetime(),
+        deliveredAt: a.datetime(),
+        readAt: a.datetime(),
+        failedAt: a.datetime(),
+        failureReason: a.string(),
+      })
+      .secondaryIndexes((index) => [
+        index("invitationID"),
+        index("batchID"),
+        index("metaMessageID"),
+      ])
+      .authorization((allow) => [allow.group("ADMINS")]),
+
+    Guest: a
+      .model({
+        invitationID: a.id().required(),
+        guestNumber: a.integer().required(),
+        name: a.string().required(),
+        isPrimary: a.boolean().required(),
+        isActive: a.boolean().required(),
+        seatingTableID: a.id(),
+      })
+      .secondaryIndexes((index) => [
+        index("invitationID").sortKeys(["guestNumber"]),
+        index("seatingTableID"),
+      ])
       .authorization((allow) => [allow.group("ADMINS")]),
 
     SeatingTable: a
@@ -77,6 +117,26 @@ const schema = a
       .returns(a.ref("InvitationLookupResult"))
       .authorization((allow) => [allow.guest()])
       .handler(a.handler.function(lookupInvitation)),
+
+    assignGuestToTable: a
+      .mutation()
+      .arguments({ guestID: a.id().required(), seatingTableID: a.id().required() })
+      .returns(a.boolean())
+      .authorization((allow) => [allow.group("ADMINS")])
+      .handler(a.handler.function(seating)),
+
+    removeGuestFromTable: a
+      .mutation()
+      .arguments({ guestID: a.id().required() })
+      .returns(a.boolean())
+      .authorization((allow) => [allow.group("ADMINS")])
+      .handler(a.handler.function(seating)),
+
+    sendAttendanceReminders: a
+      .mutation()
+      .returns(a.string())
+      .authorization((allow) => [allow.group("ADMINS")])
+      .handler(a.handler.function(sendReminder)),
   });
 
 export type Schema = ClientSchema<typeof schema>;

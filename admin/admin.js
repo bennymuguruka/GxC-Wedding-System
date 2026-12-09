@@ -298,8 +298,10 @@ function renderInvitationTable(invitations) {
         </label>
         <div class="invitation-actions">
             <button type="button" data-control="send" disabled>Send selected invitations</button>
+            <button type="button" data-control="reminders">Send attendance reminders</button>
         </div>
         <p class="invitation-count" role="status"></p>
+        <p class="reminder-count" role="status"></p>
         <p class="batch-status" role="status"></p>
     `;
     const search = toolbar.querySelector("input");
@@ -307,10 +309,13 @@ function renderInvitationTable(invitations) {
     const sendButton = toolbar.querySelector('[data-control="send"]');
     const count = toolbar.querySelector(".invitation-count");
     const batchStatus = toolbar.querySelector(".batch-status");
+    const reminderButton = toolbar.querySelector('[data-control="reminders"]');
+    const reminderCount = toolbar.querySelector(".reminder-count");
     const selected = new Set();
     let sending = false;
     let confirming = false;
     let visible = [];
+    const eligibleReminders = () => entries.filter((entry) => entry.invitation.rsvpStatus === "ATTENDING" && Number(entry.invitation.confirmedPartySize) > 0 && entry.invitation.whatsappOptIn === true && /^[1-9]\d{7,14}$/.test((entry.invitation.phoneNumber ?? "").replace(/[\s()+-]/g, "").replace(/^00/, "").replace(/^0(?=\d{9}$)/, "27")));
 
     const wrapper = document.createElement("div");
     wrapper.className = "report-table-wrapper";
@@ -371,6 +376,22 @@ function renderInvitationTable(invitations) {
             updateSelection();
         });
         return entry;
+    });
+    reminderCount.textContent = `${eligibleReminders().length} confirmed invitation${eligibleReminders().length === 1 ? "" : "s"} eligible for reminders`;
+    reminderButton.addEventListener("click", async () => {
+        const eligible = eligibleReminders();
+        if (!eligible.length || !window.confirm(`Send attendance reminders to ${eligible.length} eligible invitation${eligible.length === 1 ? "" : "s"}?`)) return;
+        reminderButton.disabled = true;
+        batchStatus.textContent = "Sending attendance reminders…";
+        try {
+            const result = await client.mutations.sendAttendanceReminders({}, { authMode: "userPool" });
+            if (result.errors?.length || !result.data) throw new Error(result.errors?.[0]?.message || "Reminder batch could not be started.");
+            batchStatus.textContent = `Reminder batch started: ${result.data}`;
+        } catch (error) {
+            batchStatus.textContent = error?.message || "Reminder batch could not be started.";
+        } finally {
+            reminderButton.disabled = false;
+        }
     });
     const eligible = (entry) => Boolean(entry.invitation.id && entry.invitation.phoneNumber && !entry.accepted);
 
@@ -660,6 +681,86 @@ function renderSeating(invitations, tables) {
     if (confirmedParties.length) seatingContent.append(unassignedSection);
 }
 
+function renderIndividualSeating(guests, tables) {
+    seatingContent.replaceChildren();
+    const title = document.createElement("h3");
+    title.textContent = "Individual seating plan";
+    const toolbar = document.createElement("div");
+    toolbar.className = "invitation-toolbar";
+    toolbar.innerHTML = `<label>Search guests <input type="search" placeholder="Guest name" autocomplete="off"></label><label>Show <select><option value="all">All active guests</option><option value="assigned">Assigned</option><option value="unassigned">Unassigned</option></select></label><p class="invitation-count" role="status"></p>`;
+    const search = toolbar.querySelector("input");
+    const filter = toolbar.querySelector("select");
+    const count = toolbar.querySelector(".invitation-count");
+    const status = document.createElement("p");
+    status.className = "seating-status";
+    status.setAttribute("role", "status");
+    const list = document.createElement("ul");
+    list.className = "seating-parties";
+    const tableById = new Map(tables.map((table) => [table.id, table]));
+    const occupancy = (tableId) => guests.filter((guest) => guest.isActive && guest.seatingTableID === tableId).length;
+
+    function render() {
+        const query = search.value.trim().toLowerCase();
+        const visible = guests.filter((guest) => guest.isActive && (!query || guest.name.toLowerCase().includes(query)) && (filter.value === "all" || (filter.value === "assigned" ? guest.seatingTableID : !guest.seatingTableID)));
+        count.textContent = `${visible.length} shown · ${guests.filter((guest) => guest.isActive && !guest.seatingTableID).length} unassigned`;
+        list.replaceChildren();
+        visible.sort((a, b) => invitationCollator.compare(a.name, b.name));
+        for (const guest of visible) {
+            const row = document.createElement("li");
+            row.className = "seating-party";
+            const details = document.createElement("div");
+            const name = document.createElement("strong");
+            name.textContent = guest.name;
+            const invitation = document.createElement("span");
+            invitation.textContent = guest.isPrimary ? "Primary guest" : "Additional guest";
+            details.append(name, invitation);
+            const select = document.createElement("select");
+            select.setAttribute("aria-label", `Assign ${guest.name} to a table`);
+            const unassigned = document.createElement("option");
+            unassigned.value = "";
+            unassigned.textContent = "Unassigned";
+            select.append(unassigned);
+            tables.forEach((table) => {
+                const option = document.createElement("option");
+                option.value = table.id;
+                option.textContent = `${table.name} (${occupancy(table.id)}/${table.capacity})`;
+                select.append(option);
+            });
+            select.value = guest.seatingTableID ?? "";
+            select.addEventListener("change", async () => {
+                const next = select.value;
+                const previous = guest.seatingTableID ?? "";
+                select.disabled = true;
+                status.textContent = "Saving seating assignment…";
+                try {
+                    const result = next
+                        ? await client.mutations.assignGuestToTable({ guestID: guest.id, seatingTableID: next }, { authMode: "userPool" })
+                        : await client.mutations.removeGuestFromTable({ guestID: guest.id }, { authMode: "userPool" });
+                    if (result.errors?.length || !result.data) throw new Error(result.errors?.[0]?.message || "The assignment could not be saved.");
+                    guest.seatingTableID = next || null;
+                    status.textContent = "Seating assignment saved.";
+                    render();
+                } catch (error) {
+                    select.value = previous;
+                    status.textContent = error?.message || "The assignment could not be saved.";
+                    select.disabled = false;
+                }
+            });
+            row.append(details, select);
+            list.append(row);
+        }
+        if (!visible.length) {
+            const empty = document.createElement("li");
+            empty.textContent = "No active guests match this filter.";
+            list.append(empty);
+        }
+    }
+    search.addEventListener("input", render);
+    filter.addEventListener("change", render);
+    seatingContent.append(title, toolbar, status, list);
+    render();
+}
+
 async function loadReport() {
     const request = ++reportRequest;
 
@@ -721,9 +822,19 @@ async function loadReport() {
         }
         while (nextToken);
 
+        const guests = [];
+        nextToken = undefined;
+        do {
+            const result = await client.models.Guest.list({ authMode: "userPool", limit: 100, nextToken });
+            if (request !== reportRequest) return;
+            if (result.errors?.length) throw new Error("Guest seating data could not be loaded");
+            guests.push(...(result.data ?? []));
+            nextToken = result.nextToken ?? undefined;
+        } while (nextToken);
+
         renderTotals(invitations);
         renderInvitationTable(invitations);
-        renderSeating(invitations, tables);
+        renderIndividualSeating(guests, tables);
 
         dashboardStatus.textContent = invitations.length ? "" : "No invitations have been added yet.";
     }
