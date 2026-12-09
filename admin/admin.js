@@ -865,8 +865,9 @@ async function loadReport() {
                 guests.push(...(result.data ?? []));
                 nextToken = result.nextToken ?? undefined;
             } while (nextToken);
-        } catch {
-            guestLoadWarning = "Individual guest seating is not available until the Guest schema is deployed.";
+        } catch (error) {
+            console.error("Guest seating data load failed", error);
+            guestLoadWarning = ` Individual guest seating is unavailable: ${error?.message || "Guest query failed."}`;
         }
 
         renderTotals(invitations);
