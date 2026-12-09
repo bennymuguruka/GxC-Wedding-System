@@ -835,26 +835,24 @@ async function loadReport() {
         while (nextToken);
 
         const tables = [];
-        nextToken = undefined;
-        do {
-            const result = await client.models.SeatingTable.list({
-                authMode: "userPool",
-                limit: 100,
-                nextToken
-            });
+        let seatingTableWarning = "";
+        try {
+            nextToken = undefined;
+            do {
+                const result = await client.models.SeatingTable.list({
+                    authMode: "userPool",
+                    limit: 100,
+                    nextToken
+                });
 
-            if (request !== reportRequest) {
-                return;
-            }
-
-            if (result.errors?.length) {
-                throw new Error("Seating tables could not be loaded");
-            }
-
-            tables.push(...(result.data ?? []));
-            nextToken = result.nextToken ?? undefined;
+                if (request !== reportRequest) return;
+                if (result.errors?.length) throw new Error("Seating tables could not be loaded");
+                tables.push(...(result.data ?? []));
+                nextToken = result.nextToken ?? undefined;
+            } while (nextToken);
+        } catch {
+            seatingTableWarning = " Seating tables are temporarily unavailable.";
         }
-        while (nextToken);
 
         const guests = [];
         let guestLoadWarning = "";
@@ -875,7 +873,7 @@ async function loadReport() {
         renderInvitationTable(invitations);
         renderIndividualSeating(guests, tables);
 
-        dashboardStatus.textContent = guestLoadWarning || (invitations.length ? "" : "No invitations have been added yet.");
+        dashboardStatus.textContent = `${guestLoadWarning}${seatingTableWarning}` || (invitations.length ? "" : "No invitations have been added yet.");
     }
     catch {
         if (request !== reportRequest) {
