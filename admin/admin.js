@@ -875,13 +875,14 @@ async function loadReport() {
 
         dashboardStatus.textContent = `${guestLoadWarning}${seatingTableWarning}` || (invitations.length ? "" : "No invitations have been added yet.");
     }
-    catch {
+    catch (error) {
         if (request !== reportRequest) {
             return;
         }
 
+        console.error("Admin report load failed", error);
         reportContent.replaceChildren();
-        dashboardStatus.textContent = "We could not load the report. Please refresh and try again.";
+        dashboardStatus.textContent = error?.message || "We could not load the report. Please refresh and try again.";
     }
 }
 
