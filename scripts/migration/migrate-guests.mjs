@@ -43,8 +43,8 @@ for (const invitation of invitations) {
       manifest.push({ action: "create", guestID: key, invitationID: id, ...(legacySeat ? { seatingTableID: legacySeat } : {}) });
     } else {
       const expression = active
-        ? "SET #name = :name, #active = :active, updatedAt = :now"
-        : "SET #name = :name, #active = :active, updatedAt = :now REMOVE seatingTableID";
+        ? "SET #name = :name, #active = :active, createdAt = if_not_exists(createdAt, :now), updatedAt = :now"
+        : "SET #name = :name, #active = :active, createdAt = if_not_exists(createdAt, :now), updatedAt = :now REMOVE seatingTableID";
       const values = { ":name": { S: name }, ":active": { BOOL: active }, ":now": { S: now } };
       if (legacySeat) { expression += ", seatingTableID = :legacySeat"; values[":legacySeat"] = { S: legacySeat }; }
       updates.push({ TableName: guestTable, Key: { id: { S: key } }, UpdateExpression: expression, ExpressionAttributeNames: { "#name": "name", "#active": "isActive" }, ExpressionAttributeValues: values });
