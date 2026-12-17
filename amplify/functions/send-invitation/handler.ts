@@ -27,14 +27,15 @@ export const handler = async (
         TableName: tableName,
         Key: { id: { S: code } },
         ConsistentRead: true,
-        ProjectionExpression: "primaryGuestName, phoneNumber"
+        ProjectionExpression: "primaryGuestName, phoneNumber, confirmedPartySize"
     }));
 
     const name = result.Item?.primaryGuestName?.S;
     const storedPhone = result.Item?.phoneNumber?.S;
+    const confirmedPartySize = result.Item?.confirmedPartySize?.N;
 
-    if (!name || !storedPhone) {
-        throw new Error("Invitation or guest phone number missing");
+    if (!name || !storedPhone || !confirmedPartySize) {
+        throw new Error("Invitation, guest phone number, or confirmed party size missing");
     }
 
     let recipient = storedPhone.replace(/[\s()+-]/g, "");
@@ -104,26 +105,10 @@ if (!/^[1-9]\d{7,14}$/.test(recipient)) {
                         language: { code: language },
                         components: [
                             {
-                                type: "header",
-                                parameters: [
-                                    {
-                                        type: "image",
-                                        image: {
-                                            link: "https://www.carolxguellor.dpdns.org/whatsapp-invitation.png",
-                                        },
-                                    },
-                                ],
-                            },
-                            {
                                 type: "body",
-                                parameters: [{ type: "text", text: name }],
-                            },
-                            {
-                                type: "button",
-                                sub_type: "url",
-                                index: "0",
                                 parameters: [
-                                    { type: "text", text: encodeURIComponent(code) },
+                                    { type: "text", text: name },
+                                    { type: "text", text: confirmedPartySize },
                                 ],
                             },
                         ],

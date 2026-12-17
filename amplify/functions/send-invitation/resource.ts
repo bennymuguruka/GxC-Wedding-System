@@ -8,7 +8,7 @@ export const sendInvitation = defineFunction({
     environment: {
         META_ACCESS_TOKEN: secret("meta_access_token"),
         WHATSAPP_PHONE_NUMBER_ID: "1243412632195746",
-        WHATSAPP_TEMPLATE_NAME: "carol_guellor_wedding_invitation",
+        WHATSAPP_TEMPLATE_NAME: "carol_guellor_wedding_thank_you",
         WHATSAPP_TEMPLATE_LANGUAGE: "en"
     }
 });
