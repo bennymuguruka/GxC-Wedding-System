@@ -27,15 +27,13 @@ export const handler = async (
         TableName: tableName,
         Key: { id: { S: code } },
         ConsistentRead: true,
-        ProjectionExpression: "primaryGuestName, phoneNumber, confirmedPartySize"
+        ProjectionExpression: "phoneNumber"
     }));
 
-    const name = result.Item?.primaryGuestName?.S;
     const storedPhone = result.Item?.phoneNumber?.S;
-    const confirmedPartySize = result.Item?.confirmedPartySize?.N;
 
-    if (!name || !storedPhone || !confirmedPartySize) {
-        throw new Error("Invitation, guest phone number, or confirmed party size missing");
+    if (!storedPhone) {
+        throw new Error("Invitation or guest phone number missing");
     }
 
     let recipient = storedPhone.replace(/[\s()+-]/g, "");
@@ -50,14 +48,14 @@ if (!/^[1-9]\d{7,14}$/.test(recipient)) {
     throw new Error("Use a valid phone number with its country code");
 }
 
-    // Claim the send before contacting Meta. An uncertain response must not cause
-    // a second invitation to be sent automatically.
+    // Claim each send attempt before contacting Meta. Re-sends are allowed; the
+    // new attempt ID keeps delivery callbacks correlated to the latest attempt.
     const attemptId = randomUUID();
     await dynamodb.send(new UpdateItemCommand({
         TableName: tableName,
         Key: { id: { S: code } },
         UpdateExpression: "SET whatsappSendAttemptId = :attempt, whatsappDeliveryStatus = :sending, whatsappStatusRank = :rank, updatedAt = :now REMOVE whatsappMessageId",
-        ConditionExpression: "attribute_exists(id) AND (attribute_not_exists(whatsappSendAttemptId) OR whatsappDeliveryStatus = :failed)",
+        ConditionExpression: "attribute_exists(id)",
         ExpressionAttributeValues: {
             ":attempt": { S: attemptId }, ":sending": { S: "sending" },
             ":rank": { N: "0" }, ":now": { S: new Date().toISOString() },
@@ -103,15 +101,6 @@ if (!/^[1-9]\d{7,14}$/.test(recipient)) {
                     template: {
                         name: templateName,
                         language: { code: language },
-                        components: [
-                            {
-                                type: "body",
-                                parameters: [
-                                    { type: "text", text: name },
-                                    { type: "text", text: confirmedPartySize },
-                                ],
-                            },
-                        ],
                     },
                 }),
             },
